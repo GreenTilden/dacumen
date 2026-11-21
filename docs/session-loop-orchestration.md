@@ -145,6 +145,26 @@ flowchart LR
 - Branch ahead of origin at sleep → **single-point-of-failure exposure**; must push before closing
 - Committed work that never got an EllaBot entry → ledger gap; backfill before close
 
+## Context budget: a nudge, not a gate
+
+A long session degrades before it fails. The model cannot see its own context size, so it
+cannot tell when to checkpoint and start fresh. Give it one line of evidence at the moment it
+matters, and nothing else.
+
+- **Measure from the transcript, not a guess.** On each prompt, a hook reads the last
+  assistant turn's token use (input plus cache read plus cache creation) from the session
+  transcript.
+- **Speak twice, then stop.** Print one line the first time the session passes a soft
+  threshold (finish the current loop, start no new one), and one more at a hard threshold
+  (checkpoint, then clear). Record each crossing per session, so the line never repeats.
+- **Log the response beside the nudge.** A session-start hook writes one line for every clear
+  or compact, keyed to the same pane as the nudge. The ratio of nudges to clears tells you
+  whether the line works. A nudge nobody measures is decoration.
+- **Never block.** Missing transcript, bad JSON, empty input, an unwritable log: every path
+  exits 0. A context hook that can stop a prompt will, eventually, stop the one that matters.
+- **Install preview-first.** A bare run shows the settings change; an explicit apply writes it
+  once with a backup; a second apply is a no-op.
+
 ## Cross-session synchronization
 
 Multi-session orchestration is where the framework breaks if discipline slips. The persistent-worktree pattern (charter §12.3.b) introduced a sync gap: nephew branches can sit unpushed indefinitely.

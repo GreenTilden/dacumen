@@ -2,6 +2,30 @@
 
 *DAcumen is a living artifact. This file notes what landed when so colleagues pulling the repo can see what's new without re-reading everything. New entries go at the top.*
 
+## v0.2.22 — a context budget the model can see (2026-11-21)
+
+The nightly freshness check named 10 candidates, the oldest 39 days old against a 14-day
+grace: the shared tooling repo 9, the governance standing source 1, the orchestration-head
+implementation 0, the second implementation's charter 0. This sweep ran because the operator ruled it, as v0.2.21 did.
+One candidate was pattern-grade.
+
+**What landed.**
+
+1. **`session-loop-orchestration.md`** — new section, *Context budget: a nudge, not a gate*.
+   The model cannot see how full its own context is. A prompt hook reads the last turn's token
+   use from the session transcript and prints one line the first time it passes a soft
+   threshold, and one more at a hard one. A second hook logs every clear and compact beside
+   those lines, so you can count how often a nudge was acted on. Neither hook ever blocks a
+   prompt; every failure path exits clean.
+
+**Triaged no-impact.** In the shared tooling repo: a kernel-module installer for one virtual
+machine; five cron installers that each sync one wiki book or run one daily feed for a single
+consumer; a wiki diagram-rendering head; a one-token poster renderer; and a site login library
+specific to one ingress. Six of the nine follow the preview-first installer contract already
+published in `commit-gates.md`, so they add no new pattern. In the governance standing source:
+one instruction-file trim that moved detail to a load-on-demand doc, a practice the memory
+framework already describes.
+
 ## v0.2.21 — gates that can be fooled, and how to stop them (2026-10-10)
 
 The nightly freshness check had been red for 25 days with 30 candidates: the shared tooling

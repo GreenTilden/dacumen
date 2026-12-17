@@ -51,6 +51,37 @@ Probably no if:
 
 ---
 
+## The part that matters: nobody verifies their own work
+
+DAcumen runs three roles, each in its own git worktree:
+
+1. **Huey builds.** He writes the change and its tests.
+2. **Louie tries to break it.** He gets the code, not Huey's reasoning. He re-measures every
+   number Huey claimed and writes attack tests for the cases Huey didn't think of.
+3. **Dewey consolidates.** He merges to main only after Louie's verdict, and re-runs the checks
+   himself on the merged tree.
+
+The builder and the verifier never share a context, so the verifier can't inherit the builder's
+blind spots.
+
+### What that buys you, from one real week
+
+A small nightly collector had failed without anyone noticing for twelve days. Repairing it took five
+build-and-verify rounds over two days. The verifier found a real defect in every round. Three of them:
+
+- **Two runs at once lost data.** With no run lock, a second run starting mid-way dropped
+  30 of 30 new rows. The builder's tests only ever ran one copy.
+- **The fix for one bug re-created another.** A change that removed false "remote" tags would
+  have refilled the filtered view with on-site rows. It passed every test the builder wrote.
+- **One odd title blanked the page.** A title containing `<!--<script>` broke the rendered
+  report. The builder had escaped `</script>` and stopped there.
+
+None of these would have reached a human reviewer as a visible problem. By the last merge the
+suite held 432 checks, and about a third of them were the verifier's attacks.
+
+The cost is real: each round is a second full agent run. That's the trade. If your spare
+capacity is going unused, verification is the best place to spend it.
+
 ## What's in the box
 
 - **The Foreman^^ framework** — a three-sprint cascading-learning methodology (discovery / validation / consolidation) with a loop nomenclature, wall-clock time anchoring, and HITL cadence rules. Readable in one sitting. Opinionated in a good way.
